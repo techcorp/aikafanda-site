@@ -1,0 +1,46 @@
+# AI ka Fanda — standalone compose project "aikafanda".
+# Runs the Next.js app, reachable by the existing Caddy (earnix) over the
+# shared external network, and on 127.0.0.1:3001 for local debugging.
+name: aikafanda
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://aikafanda.com}
+    image: aikafanda-web:local
+    container_name: aikafanda-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      earnix:
+        aliases:
+          - aikafanda-web
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  earnix:
+    external: true
+    name: earnix_default
