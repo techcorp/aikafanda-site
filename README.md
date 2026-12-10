@@ -1,7 +1,8 @@
 # AI ka Fanda — studio website
 
-Next.js 14 (App Router) site for **AI ka Fanda** / Technical Corp. Deploys to Vercel,
-pulls blog posts live from Blogger.
+Next.js 14 (App Router) site for **AI ka Fanda** / Technical Corp. Deployed to an
+OVH VPS with Docker Compose + Caddy (automatic HTTPS), pulling blog posts live from
+Blogger.
 
 ---
 
@@ -15,17 +16,44 @@ npm run dev                    # http://localhost:3000
 
 ---
 
-## Deploy to Vercel
+## Deploy to a VPS (Docker + Caddy)
 
-1. Push this folder to a GitHub repo.
-2. Go to **vercel.com → Add New → Project** and import the repo.
-3. Framework preset is detected automatically (Next.js). Leave build settings alone.
-4. Under **Environment Variables**, add everything from `.env.example`.
-5. Deploy.
-6. **Settings → Domains** → add `aikafanda.com` and `www.aikafanda.com`, then point
-   your DNS at Vercel (they show the exact records).
+Production runs on the OVH VPS as its own Compose project, `aikafanda`, behind the
+existing Caddy reverse proxy on the shared `earnix_default` Docker network.
 
-Every push to `main` redeploys automatically.
+```bash
+# on the server
+git clone <repo> /opt/aikafanda
+cp .env.example .env      # fill in, then: chmod 600 .env
+docker compose build
+docker compose up -d
+```
+
+- Built as a Next.js **standalone** image (multi-stage `Dockerfile`, `node:20-alpine`,
+  non-root user, healthcheck). It listens on port 3000 inside the container, published
+  only on `127.0.0.1:3001` for local checks.
+- Caddy terminates TLS and reverse-proxies `aikafanda.com` (apex) to the container;
+  `www.aikafanda.com` returns a 308 redirect to the apex.
+- Certificates are issued automatically by Caddy via Let's Encrypt. The DNS `A`
+  records for `aikafanda.com` and `www` must point at the server (if the domain is on
+  Cloudflare, set those records to **DNS only**, i.e. proxy off).
+
+### Environment variables
+
+Set these in `.env` (see `.env.example` for how to obtain each):
+`BLOGGER_API_KEY`, `BLOGGER_BLOG_ID`, `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`,
+`CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `REVALIDATE_SECRET`.
+
+### Updates and rollback
+
+```bash
+cd /opt/aikafanda
+git pull --ff-only
+docker compose build && docker compose up -d
+
+# rollback / stop (this Compose project only — never affects other apps)
+docker compose down
+```
 
 ---
 
@@ -78,8 +106,8 @@ are built in.
   Sign up free at [resend.com](https://resend.com), create an API key, and verify
   your domain to send from `hello@aikafanda.com` instead of the test address.
 - **Without it** → the form still returns success and the enquiry is written to the
-  Vercel function log (Deployments → Functions → Logs). Nothing gets lost, but you
-  have to go look for it. Add the key before launch.
+  container log (`docker compose logs -f web`). Nothing gets lost, but you have to go
+  look for it. Add the key before launch.
 
 ---
 
