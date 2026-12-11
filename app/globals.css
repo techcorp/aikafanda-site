@@ -2436,3 +2436,120 @@ html.adwall-on .fandu {
   .fandu-heart, .fandu-z { opacity: 1; }
   .fandu-confetti { display: none; }
 }
+
+/* ---- Hero product universe (components/HeroUniverse.jsx) ------------------- */
+.hu-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: min(104%, 620px);
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .hu-stage {
+    width: min(106%, max(510px, calc(95svh - 108px)));
+  }
+}
+.hu-scene {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+}
+.hu-nebula {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+.hu-nebula i {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(40px);
+  will-change: transform;
+}
+.hu-nebula i:nth-child(1) { left: 12%; top: 18%; width: 56%; height: 52%; background: radial-gradient(#6a33c8aa, transparent 68%); animation: hu-drift 22s ease-in-out infinite alternate; }
+.hu-nebula i:nth-child(2) { right: 4%; top: 4%; width: 42%; height: 40%; background: radial-gradient(#3a46c288, transparent 70%); animation: hu-drift 28s ease-in-out -9s infinite alternate-reverse; }
+.hu-nebula i:nth-child(3) { left: 26%; bottom: 2%; width: 56%; height: 34%; background: radial-gradient(#a83fa166, transparent 70%); animation: hu-drift 32s ease-in-out -4s infinite alternate; }
+.hu-nebula i:nth-child(4) { right: 18%; bottom: 26%; width: 22%; height: 22%; background: radial-gradient(#ffb04a30, transparent 70%); animation: hu-drift 19s ease-in-out -2s infinite alternate-reverse; }
+@keyframes hu-drift {
+  from { scale: 1; rotate: 0deg; }
+  to { scale: 1.12; rotate: 14deg; }
+}
+.hu-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(#0000, #000 7%, #000 93%, #0000);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(#0000, #000 7%, #000 93%, #0000);
+  mask-composite: intersect;
+}
+.hu-planet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  opacity: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.hu-planet.hu-in { opacity: 1; }
+.hu-lbl {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 2px);
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 600 clamp(11px, 1.05vw, 14px) / 1 var(--font-display), 'Space Grotesk', sans-serif;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent), 0 1px 2px #000a;
+  opacity: calc(0.62 * var(--dim, 1) + var(--on, 0) * 0.38);
+  transition: letter-spacing 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+  pointer-events: none;
+}
+.hu-planet[aria-pressed='true'] .hu-lbl { opacity: calc(0.95 * var(--dim, 1)); letter-spacing: 0.07em; }
+.hu-planet:hover .hu-lbl,
+.hu-planet:focus-visible .hu-lbl { letter-spacing: 0.07em; }
+.hu-planet:focus-visible,
+.hu-motion:focus-visible { outline: 2px solid #ffbd58; outline-offset: 5px; }
+.hu-nogl .hu-planet {
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), color-mix(in srgb, var(--c) 30%, #000) 70%);
+  opacity: 0.85;
+}
+.hu-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hu-motion {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  color: #c4bedc;
+  border: 1px solid #dad6ff2b;
+  background: #16142677;
+}
+.hu-motion:hover { color: #fff; background: #2d284c; }
+.hu-motion[data-paused='true'] .hu-pause,
+.hu-motion[data-paused='false'] .hu-play { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hu-nebula i { animation: none !important; }
+}

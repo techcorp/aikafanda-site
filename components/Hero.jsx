@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { MaskedLines } from './Motion'
-import HeroVisual from './HeroVisual'
+import HeroUniverse from './HeroUniverse'
 
 export default function Hero() {
   return (
@@ -43,9 +43,9 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* 3D studio scene */}
+          {/* interactive product universe */}
           <div className="relative min-w-0">
-            <HeroVisual />
+            <HeroUniverse />
           </div>
         </div>
       </div>
