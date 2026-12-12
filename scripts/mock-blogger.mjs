@@ -35,7 +35,7 @@ const send = (res, code, body) => {
 }
 
 http
-  .createServer((req, res) => {
+  .createServer(async (req, res) => {
     const u = new URL(req.url, `http://${req.headers.host}`)
     if (u.pathname.startsWith('/__mode/')) {
       mode = u.pathname.split('/').pop()
@@ -48,6 +48,7 @@ http
     if (!/^\/blogger\/v3\/blogs\/[^/]+\/posts(\/search)?$/.test(u.pathname)) return send(res, 404, { error: { code: 404, message: 'Not Found' } })
     if (mode === 'badkey' || !u.searchParams.get('key'))
       return send(res, 400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{ reason: 'badRequest' }], status: 'INVALID_ARGUMENT' } })
+    if (mode === 'slow') await new Promise((r) => setTimeout(r, Number(process.env.MOCK_SLOW_MS || 4000)))
     if (mode === 'fail') return send(res, 503, { error: { code: 503, message: 'Backend Error' } })
     let items = mode === 'empty' ? [] : all.map((p, i) => (i === 0 && renamed ? { ...p, title: renamed } : p))
     // noimg: no thumbnails and a dead image URL; edge: Urdu/RTL, wide table, code, very long title

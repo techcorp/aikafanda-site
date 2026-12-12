@@ -31,6 +31,10 @@ test('long excerpts are cut with an ellipsis, short ones are not', () => {
 
 test('cleanImageUrl upgrades http and Blogger sizes, rejects junk', () => {
   assert.equal(cleanImageUrl('http://blogger.googleusercontent.com/img/a/s320/p.png'), 'https://blogger.googleusercontent.com/img/a/s1200/p.png')
+  assert.equal(cleanImageUrl('https://blogger.googleusercontent.com/img/b/AVv/w558-h314/pic.webp'), 'https://blogger.googleusercontent.com/img/b/AVv/s1200/pic.webp')
+  assert.equal(cleanImageUrl('https://blogger.googleusercontent.com/img/a/AVv/s400-c/pic.png'), 'https://blogger.googleusercontent.com/img/a/AVv/s1200/pic.png')
+  assert.equal(cleanImageUrl('https://lh3.googleusercontent.com/abc=w600-h400-c'), 'https://lh3.googleusercontent.com/abc=s1200')
+  assert.equal(cleanImageUrl('https://i.ibb.co/x/pic-w558-h314.png'), 'https://i.ibb.co/x/pic-w558-h314.png')
   assert.equal(cleanImageUrl('javascript:alert(1)'), null)
   assert.equal(cleanImageUrl(undefined), null)
 })

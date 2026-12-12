@@ -2885,6 +2885,7 @@ html.adwall-on .fandu {
 }
 .rr-search-box:focus-within {
   border-color: #c6bfff;
+  box-shadow: 0 1px 0 0 #c6bfff; /* a 2px lavender underline: the input itself has no outline */
   color: #c6bfff;
 }
 .rr-search-box input {
