@@ -12,7 +12,7 @@ import { testimonials } from '@/data/testimonials'
 import { getPosts, formatDate } from '@/lib/blogger'
 import styles from './home.module.css'
 
-export const revalidate = 600
+export const dynamic = 'force-dynamic' // Blogger credentials are runtime-only
 
 const steps = [
   { title: 'Tell us what you need', body: 'Share your idea, the people it is for and the problem you want to solve.' },
@@ -63,7 +63,7 @@ export default async function HomePage() {
               action={<Link href="/blog" className="link-arrow">Read the journal <Arrow /></Link>} />
             <div className={styles.journal}>
               {posts.map(post => (
-                <Link key={post.id} href={'/blog/' + post.slug}>
+                <Link key={post.id} href={'/blog/' + encodeURIComponent(post.slug)}>
                   <time>{formatDate(post.published)}</time>
                   <h3>{post.title}</h3><span aria-hidden="true">↗</span>
                 </Link>

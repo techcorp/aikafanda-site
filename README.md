@@ -59,41 +59,71 @@ docker compose down
 
 ## Connecting Blogger
 
-You write posts in Blogger; this site renders them. Two values are needed.
+Blogger is the CMS: you write and publish there, and the site reads published posts
+through the Blogger API v3. Two values are needed, both set in the **runtime** `.env`
+on the server (never `NEXT_PUBLIC_*`, never committed). The Docker image is built
+without them and reads them when the container starts.
 
-**1. Get the API key**
+**1. Create the API key (Google Cloud Console)**
 
-- Open <https://console.cloud.google.com/> and create a project.
-- **APIs & Services → Library** → search *Blogger API v3* → **Enable**.
-- **APIs & Services → Credentials → Create credentials → API key**.
-- Click **Restrict key** → under *API restrictions* select **Blogger API v3**. Save.
-- That key goes in `BLOGGER_API_KEY`.
+1. <https://console.cloud.google.com/> → create or pick a project.
+2. **APIs & Services → Library** → *Blogger API v3* → **Enable**.
+3. **APIs & Services → Credentials → Create credentials → API key**.
+4. **Restrict key**: *API restrictions* → Blogger API v3. For *Application restrictions*
+   choose **IP addresses** and add the VPS public IP (server-side requests carry no
+   browser referrer, so *HTTP referrers* restrictions would block them).
+5. Put it in `BLOGGER_API_KEY` in `/opt/aikafanda/.env`.
 
-**2. Get the blog ID**
+**2. Blog ID**
 
-- Open your blog in the Blogger dashboard.
-- The URL contains `blogID=1234567890123456789` — copy that number into
-  `BLOGGER_BLOG_ID`.
+For `https://aikafanda.blogspot.com/` the ID is `1919570916719128958` (it is public:
+see the `blog-…` id in the blog's feed). Otherwise: Blogger dashboard → open the blog →
+the number after `blogID=` in the URL. Put it in `BLOGGER_BLOG_ID`.
 
-**3. Make sure the blog is public**
+**3. Confirm Google can read it**
 
-Blogger → Settings → Privacy → *Visible to search engines* on. The API cannot read
-a private blog.
+The blog must be public. "Visible to search engines" is *not* proof; test with a real call
+(the key is read from your shell, so it is not printed):
+
+```powershell
+curl "https://www.googleapis.com/blogger/v3/blogs/$env:BLOGGER_BLOG_ID/posts?maxResults=1&fields=items(title,url)&key=$env:BLOGGER_API_KEY"
+```
+
+JSON with a post means it works. `400 API key not valid` = wrong key; `403` = API not enabled
+or the key restriction blocks the caller; `404` = wrong blog ID or private blog.
 
 ### How it behaves
 
 | Thing | Behaviour |
 |---|---|
-| New post | Appears on the site within 10 minutes (ISR cache) |
-| Instant refresh | Open `https://your-site.com/api/revalidate?secret=YOUR_SECRET` |
-| Blogger labels | Become the filter pills on `/blog` automatically |
-| Post headings (H2/H3) | Become the sticky table of contents on the post page |
-| Featured image | First image in the post, or Blogger's own thumbnail |
-| Reading time | Calculated from word count |
-| Not configured yet | `/blog` shows a setup message instead of crashing |
+| Posts shown | Published (`status=live`) posts only, newest first, **all** of them (paged 50 at a time) |
+| Freshness | Upstream responses are cached 10 min (tag `blog`); pages render per request |
+| Instant refresh | `curl -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" https://your-site.com/api/revalidate` clears listing, articles, related posts, homepage and sitemap |
+| Article URLs | Unchanged: `/blog/<last part of the Blogger URL without .html>`. If two posts share a slug, the newest keeps it and older ones become `<slug>-YYYY-MM` |
+| `/blog?label=` | Case-insensitive match on real Blogger labels. The category pills on `/blog` are separate (title rules in `lib/blogCategories.js`) |
+| Article HTML | Sanitised with an allowlist (formatting, links, images, tables, code, YouTube/Vimeo iframes, RTL text kept; scripts, event handlers, `javascript:` URLs removed) |
+| Table of contents | H2/H3 get unique ids (Urdu and other scripts supported) |
+| Images | Blogger thumbnail, else first `<img>`, else a gradient placeholder |
+| Not configured | `/blog` shows "Our blog is being set up"; no setup details are shown to visitors |
+| Blogger down / bad key | `/blog` shows a retry message, article pages return an error (not a 404), and the cause is logged server-side (status and reason, never the key) |
+| No posts / unknown slug | "Nothing here yet" / a proper 404 |
 
-Write posts normally in Blogger's editor. Use **H2** for main sections so the table
-of contents fills in. Code blocks, images, quotes and tables are all styled.
+**Migration note:** the revalidate endpoint now takes `POST` with a bearer header so the
+secret stays out of URLs and logs. `GET /api/revalidate?secret=…` still works but is
+deprecated; update any Blogger/automation pings. Articles are no longer pre-rendered at build
+time (the build has no credentials), so first views after a deploy hit Blogger once.
+
+Write posts in Blogger's editor and use **H2** for main sections so the table of contents fills in.
+
+### Tests
+
+```powershell
+npm test          # parsing, normalisation, slugs, sanitising, heading ids
+node scripts/mock-blogger.mjs   # local fake Blogger API (replays the public feed) for runtime checks
+```
+
+Point the app at the mock with `BLOGGER_API_BASE=http://127.0.0.1:4010/blogger/v3`
+(testing only; leave unset in production).
 
 ---
 

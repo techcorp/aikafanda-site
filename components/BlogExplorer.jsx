@@ -1,171 +1,234 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Reveal } from '@/components/Motion'
 import { Arrow } from '@/components/UI'
+import BlogCover from '@/components/BlogCover'
 import { BLOG_CATEGORIES, categoryName } from '@/lib/blogCategories'
 
-const PAGE = 9
+const PAGE = 12
 
-function PostCard({ post, delay = 0 }) {
+const norm = (s = '') => s.normalize('NFKC').toLowerCase()
+
+/** URL <-> state. Unknown categories fall back to "all", and old /blog?label= links keep working. */
+function parse(search) {
+  const p = new URLSearchParams(search)
+  const category = p.get('category')
+  const page = parseInt(p.get('page') || '1', 10)
+  return {
+    q: (p.get('q') || '').slice(0, 120),
+    category: BLOG_CATEGORIES.some((c) => c.slug === category) ? category : '',
+    label: (p.get('label') || '').slice(0, 120),
+    page: Number.isFinite(page) && page > 0 ? Math.min(page, 200) : 1,
+  }
+}
+
+function toUrl(s) {
+  const p = new URLSearchParams()
+  if (s.q) p.set('q', s.q)
+  if (s.category) p.set('category', s.category)
+  if (s.label) p.set('label', s.label)
+  if (s.page > 1) p.set('page', String(s.page))
+  const qs = p.toString()
+  return qs ? `/blog?${qs}` : '/blog'
+}
+
+function Entry({ post, lead = false }) {
   return (
-    <Reveal delay={delay} className="h-full">
-      <Link href={`/blog/${post.slug}`} data-cursor="Read" className="card card-hover group flex h-full flex-col overflow-hidden">
-        <div className="relative aspect-[16/9] overflow-hidden bg-surface-2">
-          {post.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={post.image}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]"
-            />
-          ) : (
-            <span className="block h-full w-full bg-gradient-to-br from-indigo/25 to-void" />
-          )}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/60 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        </div>
-        <div className="flex flex-1 flex-col p-5">
-          <span className="chip w-fit">{categoryName(post.category)}</span>
-          <h3 className="mt-3 font-display text-h3 text-fg transition-colors group-hover:text-indigo-soft">
-            {post.title}
-          </h3>
-          <p className="mt-2.5 line-clamp-2 text-body-sm text-muted">{post.excerpt}</p>
-          <p className="mt-auto flex items-center gap-2 pt-5 font-mono text-kicker uppercase text-muted">
-            {post.date} · {post.readingTime} min read
-            <span className="text-amber opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-              <Arrow className="h-3 w-3" />
-            </span>
-          </p>
-        </div>
+    <article className={lead ? 'rr-entry rr-lead' : 'rr-entry'}>
+      <Link href={`/blog/${encodeURIComponent(post.slug)}`} data-cursor="Read" className="rr-entry-link">
+        <span className="rr-entry-art">
+          <BlogCover src={post.image} title={post.title} eager={lead} />
+        </span>
+        <span className="rr-entry-body">
+          <span className="rr-entry-meta">
+            <span>{categoryName(post.category)}</span>
+            <span>{post.date}</span>
+            <span>{post.readingTime} min read</span>
+          </span>
+          <h3 className="rr-entry-title">{post.title}</h3>
+          <span className="rr-entry-excerpt">{post.excerpt}</span>
+          <span className="rr-entry-go">
+            Read article <Arrow className="h-3 w-3" />
+          </span>
+        </span>
       </Link>
-    </Reveal>
+    </article>
   )
 }
 
-function Featured({ post }) {
-  return (
-    <Reveal>
-      <Link href={`/blog/${post.slug}`} data-cursor="Read" className="card card-hover group grid overflow-hidden md:grid-cols-2">
-        <div className="aspect-[16/10] overflow-hidden bg-surface-2 md:aspect-auto md:h-full">
-          {post.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={post.image}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          ) : (
-            <span className="block h-full w-full bg-gradient-to-br from-indigo/30 to-void" />
-          )}
-        </div>
-        <div className="flex flex-col justify-center p-7 md:p-10">
-          <div className="flex flex-wrap gap-2">
-            <span className="chip-signal">Latest</span>
-            <span className="chip">{categoryName(post.category)}</span>
-          </div>
-          <h2 className="mt-5 font-display text-h1 text-fg transition-colors group-hover:text-indigo-soft">
-            {post.title}
-          </h2>
-          <p className="mt-4 line-clamp-3 text-body-md text-muted">{post.excerpt}</p>
-          <p className="mt-6 font-mono text-kicker uppercase text-muted">
-            {post.author} · {post.date} · {post.readingTime} min read
-          </p>
-        </div>
-      </Link>
-    </Reveal>
-  )
-}
+export default function BlogExplorer({ posts, topLabels = [], initial }) {
+  const [s, setS] = useState(initial)
+  const [input, setInput] = useState(initial.q)
+  const timer = useRef(0)
+  const first = useRef(true)
 
-export default function BlogExplorer({ posts }) {
-  const router = useRouter()
-  const params = useSearchParams()
-  const initial = params.get('category')
-  const [active, setActive] = useState(BLOG_CATEGORIES.some((c) => c.slug === initial) ? initial : 'all')
-  const [shown, setShown] = useState(PAGE)
-
-  // Keep state in sync with back/forward navigation.
+  // Back / forward: re-read the URL.
   useEffect(() => {
-    const c = params.get('category')
-    setActive(BLOG_CATEGORIES.some((x) => x.slug === c) ? c : 'all')
-  }, [params])
+    const onPop = () => {
+      const next = parse(window.location.search)
+      setS(next)
+      setInput(next.q)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // History: new filter states get an entry (back button works); typing and "show more" only replace.
+  const commit = useCallback((next, mode = 'push') => {
+    setS(next)
+    const url = toUrl(next)
+    if (url !== window.location.pathname + window.location.search) {
+      window.history[mode === 'push' ? 'pushState' : 'replaceState'](window.history.state, '', url)
+    }
+  }, [])
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const onSearch = (value) => {
+    setInput(value)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => commit({ ...s, q: value.trim(), page: 1 }, 'replace'), 220)
+  }
 
   const counts = useMemo(() => {
     const m = {}
     posts.forEach((p) => (m[p.category] = (m[p.category] || 0) + 1))
     return m
   }, [posts])
-
   const cats = BLOG_CATEGORIES.filter((c) => counts[c.slug])
 
-  const [featured, ...rest] = posts
-  const list = active === 'all' ? rest : posts.filter((p) => p.category === active)
-  const visible = list.slice(0, shown)
+  const filtered = useMemo(() => {
+    const words = norm(s.q).split(/\s+/).filter(Boolean)
+    const label = norm(s.label)
+    return posts.filter((p) => {
+      if (s.category && p.category !== s.category) return false
+      if (label && !p.labels.some((l) => norm(l) === label)) return false
+      if (words.length) {
+        const hay = norm(`${p.title} ${p.excerpt} ${p.labels.join(' ')}`)
+        if (!words.every((w) => hay.includes(w))) return false
+      }
+      return true
+    })
+  }, [posts, s.q, s.category, s.label])
 
-  const pick = (slug) => {
-    if (slug === active) return
-    setActive(slug)
-    setShown(PAGE)
-    router.replace(slug === 'all' ? '/blog' : `/blog?category=${slug}`, { scroll: false })
+  const filtering = Boolean(s.q || s.category || s.label)
+  const visible = filtered.slice(0, s.page * PAGE)
+  const lead = !filtering ? visible[0] : null
+  const rest = lead ? visible.slice(1) : visible
+
+  // Don't steal focus or scroll on first paint.
+  useEffect(() => {
+    first.current = false
+  }, [])
+
+  const reset = () => {
+    clearTimeout(timer.current)
+    setInput('')
+    commit({ q: '', category: '', label: '', page: 1 })
   }
 
-  const pill = (on) =>
-    `relative rounded-full border px-4 py-2 font-mono text-kicker uppercase transition-all duration-300 ${
-      on
-        ? 'border-indigo bg-indigo text-white shadow-glow'
-        : 'border-line bg-surface text-muted hover:-translate-y-0.5 hover:border-muted hover:text-fg'
-    }`
+  const pick = (key, value) => commit({ ...s, [key]: s[key] === value ? '' : value, page: 1 })
+  const labelChips = s.label && !topLabels.some((l) => norm(l.label) === norm(s.label)) ? [{ label: s.label, count: null }, ...topLabels] : topLabels
 
   return (
-    <>
-      {active === 'all' && featured ? <Featured post={featured} /> : null}
-
-      <Reveal delay={100}>
-        <div className="mt-12 flex flex-wrap gap-2" role="tablist" aria-label="Blog categories">
-          <button type="button" role="tab" aria-selected={active === 'all'} onClick={() => pick('all')} className={pill(active === 'all')}>
-            All ({posts.length})
-          </button>
-          {cats.map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              role="tab"
-              aria-selected={active === c.slug}
-              onClick={() => pick(c.slug)}
-              className={pill(active === c.slug)}
-            >
-              {c.name} ({counts[c.slug]})
-            </button>
-          ))}
+    <div className="rr-collection">
+      <div className="rr-tools">
+        <div className="rr-search">
+          <label htmlFor="rr-q" className="rr-eyebrow">
+            Search the blog
+          </label>
+          <div className="rr-search-box">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="m13.5 13.5 4 4" strokeLinecap="round" />
+            </svg>
+            <input
+              id="rr-q"
+              type="search"
+              value={input}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder="Try “agents”, “SEO” or “voice”"
+              autoComplete="off"
+              spellCheck="false"
+              enterKeyHint="search"
+            />
+          </div>
         </div>
-      </Reveal>
 
-      {/* keyed by category so every filter change replays the entrance */}
-      <div key={active} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((post, i) => (
-          <PostCard key={post.id} post={post} delay={((i % PAGE) % 3) * 80 + Math.floor((i % PAGE) / 3) * 60} />
-        ))}
+        <div className="rr-filters">
+          <div role="group" aria-label="Categories" className="rr-filter-row">
+            <button type="button" className="rr-filter" aria-pressed={!s.category} onClick={() => pick('category', '')}>
+              All <sup>{posts.length}</sup>
+            </button>
+            {cats.map((c) => (
+              <button key={c.slug} type="button" className="rr-filter" aria-pressed={s.category === c.slug} onClick={() => pick('category', c.slug)}>
+                {c.name} <sup>{counts[c.slug]}</sup>
+              </button>
+            ))}
+          </div>
+          {labelChips.length ? (
+            <div role="group" aria-label="Topics" className="rr-filter-row rr-filter-labels">
+              <span className="rr-filter-cap">Topics</span>
+              {labelChips.map((l) => (
+                <button key={l.label} type="button" className="rr-filter rr-filter-sm" aria-pressed={norm(s.label) === norm(l.label)} onClick={() => pick('label', l.label)}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="rr-status">
+          <p aria-live="polite" role="status">
+            {filtered.length === 0
+              ? 'No articles match'
+              : `Showing ${visible.length} of ${filtered.length} ${filtered.length === 1 ? 'article' : 'articles'}`}
+            {filtering ? ' · filtered' : ''}
+          </p>
+          {filtering ? (
+            <button type="button" className="rr-reset" onClick={reset}>
+              Reset filters ×
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      {list.length > shown ? (
-        <div className="mt-12 flex flex-col items-center gap-3">
-          <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-ghost group">
-            Show more
-            <span className="transition-transform duration-300 group-hover:translate-y-0.5">
-              <Arrow className="h-3.5 w-3.5 rotate-90" />
-            </span>
-          </button>
-          <p className="font-mono text-kicker uppercase text-muted">
-            Showing {visible.length} of {list.length}
+      {filtered.length === 0 ? (
+        <div className="rr-empty">
+          <h3 className="font-display text-h1 text-fg">
+            Nothing <span className="rr-em">here</span> yet
+          </h3>
+          <p className="mt-3 max-w-md text-body-md text-muted">
+            We couldn’t find an article for that combination. Try a shorter search, or start again from the full list.
           </p>
+          <button type="button" className="btn-ghost mt-7" onClick={reset}>
+            Show all articles
+          </button>
         </div>
-      ) : list.length > PAGE ? (
-        <p className="mt-12 text-center font-mono text-kicker uppercase text-muted">
-          That’s all {list.length} posts
-        </p>
-      ) : null}
-    </>
+      ) : (
+        <>
+          {lead ? <Entry post={lead} lead /> : null}
+          <div className="rr-list">
+            {rest.map((p) => (
+              <Entry key={p.id} post={p} />
+            ))}
+          </div>
+          {filtered.length > visible.length ? (
+            <div className="rr-more">
+              <button type="button" className="btn-ghost" onClick={() => commit({ ...s, page: s.page + 1 }, 'replace')}>
+                Show {Math.min(PAGE, filtered.length - visible.length)} more
+                <Arrow className="h-3.5 w-3.5 rotate-90" />
+              </button>
+              <p>
+                {visible.length} of {filtered.length}
+              </p>
+            </div>
+          ) : filtered.length > PAGE ? (
+            <p className="rr-end">You’ve reached the end — all {filtered.length} articles.</p>
+          ) : null}
+        </>
+      )}
+    </div>
   )
 }

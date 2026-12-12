@@ -159,7 +159,7 @@ export default function BlogCoverflow({ posts }) {
               }}
             >
               <Link
-                href={`/blog/${post.slug}`}
+                href={`/blog/${encodeURIComponent(post.slug)}`}
                 tabIndex={isActive ? 0 : -1}
                 draggable={false}
                 onClick={(e) => {
