@@ -1486,8 +1486,7 @@
   border-color: #33333e;
 }
 .ct-qa.is-open {
-  border-color: rgba(108, 92, 231, 0.5);
-  box-shadow: 0 0 30px -12px rgba(108, 92, 231, 0.6);
+  border-color: rgba(198, 191, 255, 0.45);
 }
 .ct-qa.is-open .ct-qn {
   color: #ffb020;

@@ -1,6 +1,7 @@
 import { Reveal, MaskedLines } from '@/components/Motion'
 import { Kicker } from '@/components/UI'
-import { ContactInfo, ContactFormFx, NextSteps, ContactFAQ, EmailBand } from '@/components/Contact'
+import { ContactInfo, NextSteps, ContactFAQ, EmailBand } from '@/components/Contact'
+import ContactStudio from '@/components/ContactStudio'
 import { site } from '@/data/site'
 
 export const metadata = {
@@ -33,35 +34,13 @@ const contactFaqs = [
 export default function ContactPage() {
   return (
     <>
-      {/* hero + form */}
-      <section className="relative overflow-hidden pt-32 pb-16 md:pt-40">
-        <div className="pointer-events-none absolute inset-0 grid-bg" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute -top-24 left-[-10%] h-[28rem] w-[28rem] animate-breathe rounded-full bg-indigo/20 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute bottom-10 right-[-8%] h-72 w-72 rounded-full bg-amber/10 blur-[100px]"
-          aria-hidden="true"
-        />
-        <div className="shell relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div>
-            <Reveal>
-              <Kicker>Contact</Kicker>
-            </Reveal>
-            <h1 className="mt-5 font-display text-hero text-fg">
-              <MaskedLines lines={['Let’s build', 'something.']} />
-            </h1>
-            <Reveal delay={200}>
-              <p className="mt-5 max-w-md text-body-lg text-muted">
-                Tell us what you need and roughly when you need it live. If we are not the right fit, we
-                will say so and point you somewhere better.
-              </p>
-            </Reveal>
-            <ContactInfo email={site.email} location={site.location} />
-          </div>
+      {/* brief workspace + form */}
+      <ContactStudio email={site.email} />
 
-          <ContactFormFx />
+      {/* other ways to reach us */}
+      <section className="section !pt-0">
+        <div className="shell">
+          <ContactInfo email={site.email} location={site.location} />
         </div>
       </section>
 
