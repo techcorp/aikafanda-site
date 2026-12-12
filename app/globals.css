@@ -2519,8 +2519,7 @@ html.adwall-on .fandu {
 .hu-planet[aria-pressed='true'] .hu-lbl { opacity: calc(0.95 * var(--dim, 1)); letter-spacing: 0.07em; }
 .hu-planet:hover .hu-lbl,
 .hu-planet:focus-visible .hu-lbl { letter-spacing: 0.07em; }
-.hu-planet:focus-visible,
-.hu-motion:focus-visible { outline: 2px solid #ffbd58; outline-offset: 5px; }
+.hu-planet:focus-visible { outline: 2px solid #ffbd58; outline-offset: 5px; }
 .hu-nogl .hu-planet {
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), color-mix(in srgb, var(--c) 30%, #000) 70%);
   opacity: 0.85;
@@ -2533,23 +2532,6 @@ html.adwall-on .fandu {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.hu-motion {
-  position: absolute;
-  right: 3%;
-  bottom: 3%;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 9999px;
-  color: #c4bedc;
-  border: 1px solid #dad6ff2b;
-  background: #16142677;
-}
-.hu-motion:hover { color: #fff; background: #2d284c; }
-.hu-motion[data-paused='true'] .hu-pause,
-.hu-motion[data-paused='false'] .hu-play { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .hu-nebula i { animation: none !important; }
 }

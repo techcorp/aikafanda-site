@@ -692,7 +692,7 @@ export default function Buddy() {
       ) : null}
 
       <div className="relative">
-        {bubble && !open ? (
+        {bubble && !open && pathname !== '/' && pathname !== '/contact' ? (
           <div
             key={`b${bubble.id}`}
             role="status"

@@ -50,14 +50,6 @@ export default function HeroUniverse() {
         </div>
       </div>
       <p className="hu-sr hu-live" aria-live="polite" />
-      <button type="button" className="hu-motion" aria-label="Pause animation" data-paused="false">
-        <svg className="hu-pause" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M7 5v10m6-10v10" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" fill="none" />
-        </svg>
-        <svg className="hu-play" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="m6 4 10 6-10 6Z" fill="currentColor" />
-        </svg>
-      </button>
     </div>
   )
 }
@@ -74,7 +66,7 @@ const lowEnd=()=>innerWidth<760||coarse||(navigator.hardwareConcurrency||8)<=4;
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 const sceneEl=stage.querySelector('.hu-scene'),canvas=stage.querySelector('.hu-gl');
-const planetEls=[...stage.querySelectorAll('.hu-planet')],liveEl=stage.querySelector('.hu-live'),motionBtn=stage.querySelector('.hu-motion');
+const planetEls=[...stage.querySelectorAll('.hu-planet')],liveEl=stage.querySelector('.hu-live');
 const off=[];const on=(t,e,f,o)=>{t.addEventListener(e,f,o);off.push(()=>t.removeEventListener(e,f,o))};
 
 /* ---------------- services ---------------- */
@@ -523,7 +515,7 @@ Spring.prototype.step=function(dt){const n=Math.ceil(dt/.008)||1,h=dt/n;for(let 
 const planets=SV.map((s,i)=>({i,ox:new Spring(0,90,10),oy:new Spring(0,90,10),oz:new Spring(0,90,10),sc:new Spring(1,150,11),
   prox:0,e:.15,link:0,dim:1,pin:0,charge:0,pos:[0,0,0],rest:[0,0,0],px:[0,0]}));
 const holo={y:new Spring(0,70,7),s:new Spring(1,90,9),rot:0,k:0,mat:0,vt:0,vort:0,bright:1,flash:0};
-let cur=0,tr=null,pending=-1,T=0,last=0,realT=0,paused=false,lastAct=-99,nextAuto=8,introT=0,focusIdx=-1;
+let cur=0,tr=null,pending=-1,T=0,last=0,realT=0,lastAct=-99,nextAuto=8,introT=0,focusIdx=-1;
 const ptr={x:0,y:0,on:false,nx:0,ny:0,sx:0,sy:0};
 const accent=[.55,.43,1],shock={r:99,i:0,t:0};
 const bursts=[],stars=[];let nextShoot=4;
@@ -576,7 +568,7 @@ let hoverIdx=-1,qEMA=16,slow=0,fastc=0;
 function frame(now){
   raf=0;if(!gl||!running)return;
   let dt=Math.min((now-last)/1000,.05);if(!isFinite(dt)||dt<0)dt=.016;last=now;
-  realT+=dt;const dtA=paused?0:dt*(reduced?.25:1);T+=dtA;
+  realT+=dt;const dtA=dt*(reduced?.25:1);T+=dtA;
   // adaptive quality
   qEMA=qEMA*.95+dt*1000*.05;
   if(qEMA>21&&state.qual>.5){slow++;if(slow>50){state.qual=Math.max(.5,state.qual-.12);state.scale=Math.max(.75,state.scale-.15);slow=0;qEMA=16;resize(true)}}else slow=0;
@@ -638,7 +630,7 @@ function frame(now){
   needsFrame=false;
   // idle auto-demo
   const idleFor=realT-lastAct;
-  if(!reduced&&!paused&&!tr&&hoverIdx<0&&focusIdx<0&&idleFor>2.5&&T>nextAuto&&introT>2){select((cur+1)%4,true)}
+  if(!reduced&&!tr&&hoverIdx<0&&focusIdx<0&&idleFor>2.5&&T>nextAuto&&introT>2){select((cur+1)%4,true)}
   draw(dtA);
   raf=requestAnimationFrame(frame);
 }
@@ -678,7 +670,7 @@ function draw(dtA){
   if(shock.i>.01&&shock.r<8){const c=accent,n=state.low?120:200;for(let k=0;k<n;k++){const a=k/n*TAU;
     dp(Math.cos(a)*shock.r,FLOOR+.03,Math.sin(a)*shock.r,.12,mix(c[0],1,.55),mix(c[1],1,.55),mix(c[2],1,.55),shock.i*.55)}}
   // shooting stars
-  if(!reduced&&!paused){nextShoot-=dtA;if(nextShoot<=0){nextShoot=5+rnd()*6;stars.push({x:-6+rnd()*5,y:3.4+rnd()*2.6,z:-7-rnd()*3,vx:7+rnd()*3,vy:-3-rnd()*2,l:0})}}
+  if(!reduced){nextShoot-=dtA;if(nextShoot<=0){nextShoot=5+rnd()*6;stars.push({x:-6+rnd()*5,y:3.4+rnd()*2.6,z:-7-rnd()*3,vx:7+rnd()*3,vy:-3-rnd()*2,l:0})}}
   for(let i=stars.length-1;i>=0;i--){const s=stars[i];s.l+=dtA||.016;if(s.l>1.1){stars.splice(i,1);continue}
     const hx=s.x+s.vx*s.l,hy=s.y+s.vy*s.l,f=Math.sin(Math.PI*clamp(s.l/1.1,0,1));
     for(let j=0;j<16;j++){const q=j/16;dp(hx-s.vx*q*.14,hy-s.vy*q*.14,s.z,.1*(1-q)+.02,.85,.9,1,f*(1-q)*(1-q))}}
@@ -756,7 +748,6 @@ planetEls.forEach((el,i)=>{
     if(k==='ArrowRight'||k==='ArrowDown')n=(i+1)%4;else if(k==='ArrowLeft'||k==='ArrowUp')n=(i+3)%4;else if(k==='Home')n=0;else if(k==='End')n=3;
     if(n>=0){e.preventDefault();planetEls[n].focus()}});
 });
-motionBtn.addEventListener('click',()=>{paused=!paused;motionBtn.dataset.paused=String(paused);motionBtn.setAttribute('aria-label',paused?'Play animation':'Pause animation')});
 on(window,'pagehide',()=>{stop();dispose()});
 
 /* ---------------- boot ---------------- */

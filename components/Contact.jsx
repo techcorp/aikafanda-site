@@ -235,6 +235,12 @@ export function ContactFormFx() {
   const [state, setState] = useState('idle') // idle | sending | sent | error
   const [message, setMessage] = useState('')
   const [service, setService] = useState(serviceOptions[0])
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('service')
+    const names = { websites: 'Website', automation: 'Automation', chatbots: 'Chatbot', 'mobile-apps': 'Mobile app' }
+    if (Object.hasOwn(names, requested)) setService(names[requested])
+  }, [])
   const [currency, setCurrency] = useState('PKR')
   const [budget, setBudget] = useState(budgetRanges.PKR[1])
   const [customBudget, setCustomBudget] = useState('')

@@ -3,11 +3,11 @@ export const services = [
     slug: 'websites',
     accent: '#6C5CE7',
     image: '/services/websites.webp',
-    title: 'AI-Assisted Website Development',
+    title: 'Websites & web apps',
     icon: 'globe',
     short:
-      'Ultra-responsive, high-performance web platforms and bespoke web apps engineered with modern frontend stacks and CI/CD pipelines for instant iteration.',
-    body: 'Marketing sites, landing pages and full web apps — designed, built and deployed end to end. We generate the first working version in hours, then harden it by hand: real accessibility, real performance budgets, real SEO.',
+      'Distinctive websites and web apps that make your work easy to explore and give customers a clear next step.',
+    body: 'From a focused landing page to a complete web app, we build around what your customers need to do. Your brand, content and key journeys come together in a responsive experience, with performance, accessibility and search in mind.',
     deliverables: [
       'Design system and responsive UI built to your brand',
       'Next.js or React front end with server rendering for SEO',
@@ -20,11 +20,11 @@ export const services = [
     slug: 'automation',
     accent: '#5B7CFA',
     image: '/services/automation.webp',
-    title: 'AI Automation & Pipelines',
+    title: 'Workflow automation',
     icon: 'workflow',
     short:
-      'Autonomous background workers, OCR ingestion, agent chains and real-time data-sync pipelines that remove manual operational drag forever.',
-    body: 'If a person on your team is copying data between two tools, that is a pipeline waiting to be written. We build the connectors, the scheduled jobs and the agent chains that make the work happen without anyone watching.',
+      'Connect your tools, route enquiries and move information with less repetitive work.',
+    body: 'Enquiries, documents, updates and reports often pass through several tools. We map the handoffs, connect the right systems and give your team a way to see what ran, what needs attention and where to step in.',
     deliverables: [
       'Workflow automation across your existing tools',
       'Document and receipt ingestion with OCR plus AI extraction',
@@ -37,13 +37,13 @@ export const services = [
     slug: 'chatbots',
     accent: '#8B5CF6',
     image: '/services/chatbots.webp',
-    title: 'AI Chatbots & RAG Agents',
+    title: 'Chatbots & assistants',
     icon: 'chat',
     short:
-      'Multi-turn domain-specific LLM assistants, WhatsApp and Telegram bot infrastructure, and vector knowledge bases tuned with zero hallucination guardrails.',
-    body: 'Assistants that answer from your documents instead of guessing. We build the retrieval layer, the evaluation set and the guardrails, so the bot says "I don\'t know" when it should.',
+      'Help customers find answers from your content and reach a person when they need one.',
+    body: 'Give customers a useful starting point for questions, bookings and product information. We connect the assistant to your approved content, test important conversations and build a clear handover when a person needs to help.',
     deliverables: [
-      'Retrieval-augmented assistant trained on your own content',
+      'Answers grounded in your approved documents and content',
       'WhatsApp, Telegram, web widget or in-app deployment',
       'Handover to a human agent when confidence drops',
       'Conversation logs and an evaluation suite you can run',
@@ -54,11 +54,11 @@ export const services = [
     slug: 'mobile-apps',
     accent: '#6366F1',
     image: '/services/mobile-apps.webp',
-    title: 'AI-Assisted Mobile Apps',
+    title: 'Mobile apps',
     icon: 'phone',
     short:
-      'End-to-end native Android and iOS cross-platform mobile products built for mass deployment on Google Play Store and Apple App Store in weeks.',
-    body: 'We continuously ship our own apps this way, so the Play Console pipeline is a solved problem here: store listing, data safety form, closed testing, staged rollout and post-launch monitoring included.',
+      'Android products with design, development and Google Play publishing handled together.',
+    body: 'We build and publish our own Android apps, so we bring that practical experience to yours. We plan the core journeys, build a working version to review and help prepare the testing, store listing and rollout.',
     deliverables: [
       'Android app from concept to a published Play listing',
       'Store assets: icon, feature graphic, screenshots, copy',

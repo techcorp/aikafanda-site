@@ -1,0 +1,24 @@
+.hero { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(120px,10vw,152px) 56px; }
+.atmosphere { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 70% 42%,#5934902e,transparent 57%),radial-gradient(ellipse at 6% 24%,#54327a18,transparent 42%); }
+.layout { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(28px,4vw,60px); align-items: center; }
+.copy,.experience { min-width: 0; }.copy { position: relative; z-index: 2; padding-bottom: 20px; }
+.eyebrow { color: #c2acd4; font-size: 13px; margin-bottom: 24px; }
+.copy h1 { font: 600 clamp(40px,4.8vw,64px)/1.06 var(--font-display),sans-serif; letter-spacing: -.035em; }.copy h1 em { color: #c9b3ed; font: italic 400 1em/1.06 Georgia,serif; }
+.description { color: #b4a9bf; font-size: 17px; line-height: 1.8; margin-top: 26px; max-width: 49ch; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 32px; }.actions > a:last-child { padding-block: 12px; color: #cfbddc; font-size: 13px; }.actions > a:last-child span { margin-left: 8px; }
+.closing { font-size: 12px; color: #a18cac; margin-top: 16px; }
+.serviceChoices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; margin-top: 28px; }
+.serviceChoices button { display: flex; align-items: center; gap: 10px; text-align: left; padding-block: 16px; border-top: 1px solid #b79bc033; font-size: 13px; color: #a793b5; transition: color .3s,border-color .3s; }
+.serviceChoices button > span { font-size: 9px; color: #91749f; }.serviceChoices b { margin-left: auto; font-size: 17px; color: #b59ac1; font-weight: 400; }
+.serviceChoices [aria-pressed=true] { color: #e6d3f1; border-color: var(--service-accent); }.serviceChoices [aria-pressed=true] b { color: #e8c38f; }
+.experience { position: relative; }.sceneHeading { display: flex; justify-content: space-between; align-items: center; color: #b39ac2; font-size: 11px; padding-top: 13px; border-top: 1px solid #b395cb35; }.sceneHeading > span:last-child { font-size: 22px; color: #d1afd9; }
+.selection { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid #b397ce45; padding-top: 18px; }.selection::before { content: ''; position: absolute; left: 0; top: -1px; height: 1px; width: 25%; background: var(--service-accent); box-shadow: 0 0 15px var(--service-accent); transition: background .5s,box-shadow .5s; }
+.selection { margin-top: 22px; }
+.selectedCopy p { display: flex; align-items: center; gap: 9px; font: 500 19px/1.3 var(--font-display),sans-serif; color: #e5d5ef; }.signal { width: 4px; height: 4px; border-radius: 50%; background: var(--service-accent); box-shadow: 0 0 10px var(--service-accent); transition: background .5s; }.selectedCopy > span { display: block; font-size: 12px; line-height: 1.7; color: #ac96b9; max-width: 47ch; margin-top: 8px; min-height: 41px; }
+.explore { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #bc9acb63; border-radius: 50%; background: #34203e44; color: #e9c99e; font-size: 22px; transition: border-color .3s,translate .3s; }.explore:hover { border-color: #dec0f3; translate: 2px -2px; }
+@media(max-width:1100px) and (min-width:801px) { .layout { gap: 30px; grid-template-columns: 1fr 1fr; }.description { font-size: 15px; }.craft { gap: 12px; }.craft > div { gap: 6px; }.craft strong { font-size: 15px; }.actions { gap: 10px 18px; }.selectedCopy p { font-size: 17px; } }
+@media(max-width:800px) { .hero { padding-block: 116px 36px; }.layout { grid-template-columns: 1fr; gap: 40px; }.copy { padding-bottom: 0; }.copy h1 { font-size: clamp(40px,7vw,58px); }.description { font-size: 15px; max-width: 57ch; }.experience { max-width: 620px; width: 100%; margin-inline: auto; }.craft { margin-top: 30px; }.universe { padding-block: 8px 18px; }.universe :global(.hu-stage) { width: min(100%,500px); }.hint { font-size: 10px; } }
+@media(max-width:420px) { .craft { gap: 12px; }.craft strong { font-size: 15px; }.craft > div { gap: 6px; }.actions { gap: 8px 20px; }.selectedCopy p { font-size: 18px; }.selectedCopy > span { font-size: 11px; }.sceneHeading { font-size: 10px; } }
+@media(prefers-reduced-motion:reduce) { .selection::before,.signal,.explore { transition: none; } }
+@media(max-width:1100px) and (min-width:801px) { .serviceChoices { column-gap: 15px; }.serviceChoices button { font-size: 11px; gap: 6px; } }
+@media(max-width:420px) { .serviceChoices { column-gap: 18px; }.serviceChoices button { font-size: 11px; gap: 7px; } }

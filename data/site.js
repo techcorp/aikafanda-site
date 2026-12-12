@@ -1,4 +1,6 @@
 import { apps, appCategories } from './apps'
+import { projects } from './projects'
+import { services } from './services'
 
 export const site = {
   name: 'AI ka Fanda',
@@ -25,8 +27,8 @@ export const nav = [
 export const stats = [
   { value: apps.length, suffix: '', label: 'Apps shipped', note: 'Live in store & customer hands.' },
   { value: appCategories.length - 1, suffix: '', label: 'Categories', note: 'Across a growing product portfolio.' },
-  { value: 10, suffix: 'x', label: 'Faster delivery', note: 'Days, not legacy quarter sprints.' },
-  { value: 100, suffix: '%', label: 'AI-assisted build', note: 'Vibe-coded, deterministic code.' },
+  { value: projects.length, suffix: '', label: 'Business systems', note: 'Built for real operational workflows.' },
+  { value: services.length, suffix: '', label: 'Core services', note: 'Websites, apps, automation and assistants.' },
 ]
 
 export const marqueeItems = [

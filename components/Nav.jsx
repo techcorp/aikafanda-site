@@ -59,17 +59,17 @@ export default function Nav() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={`group rounded-lg border-b-2 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-indigo-soft focus-visible:ring-offset-2 focus-visible:ring-offset-void ${
+                  className={`group border-b outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-indigo-soft focus-visible:ring-offset-2 focus-visible:ring-offset-void ${
                     isActive(item.href)
-                      ? 'border-b-indigo bg-indigo/15'
-                      : 'border-b-transparent bg-transparent hover:bg-surface-2'
+                      ? 'border-b-indigo-soft'
+                      : 'border-b-transparent hover:border-b-muted'
                   }`}
                 >
                   <span
-                    className={`flex h-9 origin-top-right items-center justify-center rounded-md border-2 px-3 font-mono text-[12px] font-medium uppercase tracking-[.08em] transition-[transform,color,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:transition-none ${
+                    className={`flex h-10 items-center justify-center px-3 font-body text-[14px] font-medium transition-colors duration-300 ${
                       isActive(item.href)
-                        ? 'rotate-0 border-indigo bg-void text-indigo-soft'
-                        : 'border-line bg-surface text-muted group-hover:rotate-6 group-hover:border-muted group-hover:text-fg'
+                        ? 'text-fg'
+                        : 'text-muted group-hover:text-fg'
                     }`}
                   >
                     {item.label}

@@ -1,0 +1,27 @@
+.quote { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 40px; padding: 26px 0; border-block: 1px solid #b8a5d129; }
+.quote blockquote { max-width: 42ch; font: 400 23px/1.4 var(--font-display),sans-serif; color: #ddd0f2; }
+.quote figcaption { flex-shrink: 0; font-size: 14px; }
+.quote figcaption span { display: block; margin-top: 6px; font-size: 12px; color: #aaa2b3; }
+.journal { margin-top: 28px; border-top: 1px solid #ad94d52d; }
+.journal a { display: grid; grid-template-columns: 130px 1fr 25px; align-items: center; gap: 20px; border-bottom: 1px solid #ad94d52d; padding: 23px 0; }
+.journal time { color: #aaa2b4; font-size: 12px; }
+.journal h3 { font: 500 18px/1.5 var(--font-display),sans-serif; }
+.journal a:hover h3 { color: #cbb5ec; }
+.journal span { color: #ddc298; }
+@media(max-width:700px) {
+  .quote { align-items: start; flex-direction: column; gap: 18px; }
+  .quote blockquote { font-size: 20px; }
+  .journal a { grid-template-columns: 1fr 25px; gap: 5px 15px; }
+  .journal time { grid-column: 1/-1; }
+}
+
+.home { --section-space: clamp(32px, 3vw, 40px); }
+.home > section { margin-block: 0; padding-block: var(--section-space); }
+.home h2:first-child { margin-top: 0; }
+.home > section:first-child { padding-top: clamp(112px, 12vw, 160px); }
+.home > :global(#how-we-work) { padding-block: 0; margin-block: var(--section-space); }
+.home > :global(#selected-work) { scroll-margin-top: 90px; }
+@media(min-width:1024px) {
+  .home { --section-space: clamp(48px,4vw,56px); }
+  .home > :global(#selected-work) { padding-top: clamp(88px,7vw,112px); }
+}

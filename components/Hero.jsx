@@ -29,16 +29,17 @@ export default function Hero() {
             </h1>
 
             <p className="mt-6 max-w-xl text-body-lg text-muted">
-              An AI-first studio building production apps, websites, automations and chatbots —
-              designed and coded with deterministic AI precision.
+              Websites, apps and automations built around your business.
+              From the first idea to a working product, we handle design,
+              development and launch.
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/products" className="btn-primary">
+              <Link href="#selected-work" className="btn-primary">
                 See our work
               </Link>
               <Link href="/contact" className="btn-ghost">
-                Book a free call
+                Discuss your project
               </Link>
             </div>
           </div>

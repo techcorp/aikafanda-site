@@ -1,0 +1,11 @@
+.page { --section-space: clamp(36px,4vw,56px); }
+.section,.projectSection { padding-block: var(--section-space); scroll-margin-top: 90px; }
+.heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+.heading h2 { font: 600 clamp(32px,4.4vw,44px)/1.15 var(--font-display),sans-serif; letter-spacing: -.025em; }.heading h2 em { color: #c6afe8; font: italic 400 1em/1.15 Georgia,serif; }
+.heading p { font-size: 15px; color: #ac9ab9; line-height: 1.75; margin-top: 18px; max-width: 60ch; }.heading > a { color: #e7c395; font-size: 13px; flex-shrink: 0; padding-block: 10px; }
+.collectionCount { display: flex; align-items: center; gap: 13px; color: #d6b9ec; font: 500 48px/1 var(--font-display),sans-serif; }.collectionCount > span { max-width: 13ch; font: 400 11px/1.6 var(--font-body),sans-serif; color: #a78eb8; }
+.bridge { display: flex; align-items: center; justify-content: space-between; padding-block: 24px; margin-bottom: 24px; border-block: 1px solid #ab87c72d; color: #ba9bcd; font-size: 12px; }.bridge > span:last-child { color: #d7b47d; font-size: 26px; }
+.projectIndex { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px; margin-top: 30px; }.projectIndex a { display: flex; align-items: center; gap: 12px; padding-block: 20px; color: #cab0dd; font-size: 13px; }.projectIndex a > span:first-child { color: #9b7faf; font-size: 10px; }.projectIndex a > span:last-child { margin-left: auto; color: #dfbd8d; font-size: 19px; }.projectIndex a:hover { color: #f0d7ff; }
+.page > :global(#start-project) { padding-block: var(--section-space); }
+@media(max-width:800px) { .heading { align-items: start; flex-direction: column; gap: 22px; }.collectionCount { font-size: 38px; }.collectionCount > span { max-width: none; }.projectIndex { gap: 18px; }.projectIndex a { font-size: 11px; gap: 7px; }.projectIndex a > span:last-child { font-size: 15px; } }
+@media(max-width:420px) { .projectIndex { gap: 12px; }.projectIndex a { flex-wrap: wrap; font-size: 10px; }.projectIndex a > span:first-child { width: 100%; } }
