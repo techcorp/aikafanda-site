@@ -3,6 +3,7 @@ import path from 'node:path'
 import Link from 'next/link'
 import { Reveal } from '@/components/Motion'
 import AboutBench from '@/components/AboutBench'
+import AboutStory from '@/components/AboutStory'
 import AboutProjects from '@/components/AboutProjects'
 import styles from '@/components/AboutStudio.module.css'
 import { site } from '@/data/site'
@@ -94,52 +95,7 @@ export default function AboutPage() {
       {/* 2 · story */}
       <section className="section" aria-labelledby="story-title">
         <div className="shell">
-          <div className={styles.story}>
-            <Reveal className={styles.storyCopy}>
-              <h2 id="story-title" className={styles.h2}>
-                Software for people who were <em>priced out</em> of it.
-              </h2>
-              <p className={styles.p}>
-                We work with small businesses, solo founders and local teams in Pakistan and beyond. The aim is simple:
-                good software that is affordable and ready for real use.
-              </p>
-              <p className={styles.p}>
-                We use AI where it saves time, for scaffolding, interface drafts, tests and refactors, and review every
-                line by hand before it ships.
-              </p>
-              <div className={styles.founder}>
-                <div className={styles.portrait}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/founder.webp" alt={`Portrait of ${site.founder}`} width="1086" height="1448" loading="lazy" decoding="async" />
-                </div>
-                <div>
-                  <p className={styles.founderName}>{site.founder}</p>
-                  <p className={styles.founderRole}>Founder, {site.legalName}</p>
-                  <p className={styles.founderLinks}>
-                    <a href={`mailto:${site.email}`}>{site.email}</a>
-                    <a href={site.playDeveloperUrl} target="_blank" rel="noopener noreferrer">
-                      Play Store profile
-                    </a>
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={120}>
-              <ul className={styles.builds} aria-label="What we build">
-                {services.map((s, i) => (
-                  <li key={s.slug}>
-                    <span className={styles.n}>{String(i + 1).padStart(2, '0')}</span>
-                    <h3>{s.title}</h3>
-                    <p>{s.short}</p>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/services" className={`link-arrow ${styles.more}`} style={{ marginTop: 20 }}>
-                How each service works
-              </Link>
-            </Reveal>
-          </div>
+          <AboutStory services={services} founder={site.founder} legalName={site.legalName} email={site.email} playUrl={site.playDeveloperUrl} />
         </div>
       </section>
 
