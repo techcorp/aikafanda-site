@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/blogContent.test.mjs",
+    "test": "node --test tests/blogContent.test.mjs tests/fandu.test.mjs",
     "fetch:assets": "node scripts/fetch-play-assets.mjs"
   },
   "dependencies": {
