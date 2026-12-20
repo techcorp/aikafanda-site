@@ -7,6 +7,7 @@ import Cursor from '@/components/Cursor'
 import GravityStarsBackground from '@/components/GravityStars'
 import AdblockWall from '@/components/AdblockWall'
 import Fandu from '@/components/fandu/Fandu'
+import PageTransition from '@/components/PageTransition'
 import { site } from '@/data/site'
 
 // Self-hosted (variable, latin) so builds don't depend on fetching Google Fonts.
@@ -101,6 +102,7 @@ export default function RootLayout({ children }) {
         <main id="main">{children}</main>
         <Footer />
         <Fandu />
+        <PageTransition />
         <AdblockWall />
       </body>
     </html>
