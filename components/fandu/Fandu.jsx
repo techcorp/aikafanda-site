@@ -4,18 +4,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Creature from './Creature'
+import useContextGuide from './useContextGuide'
 import SparkGame from './SparkGame'
+import GuidedTour from './GuidedTour'
+import MiniBuilder from './MiniBuilder'
+import useReadingCelebration from './useReadingCelebration'
 import { buildGuide, pageName } from './guide'
 import styles from './fandu.module.css'
 
 const MIN_KEY = 'fandu-spark-min'
 const MARGIN = 8
-const HOLD = { highfive: 1100, tickle: 1600, surprise: 1100, dance: 2600, happy: 650, curious: 900 }
+const HOLD = { highfive: 1100, tickle: 1600, surprise: 1100, dance: 2600, spin: 1500, happy: 650, curious: 900 }
 const tricks = [
   { id: 'highfive', label: 'High-five', say: 'High five!' },
   { id: 'tickle', label: 'Tickle', say: 'Hehe, that tickles!' },
   { id: 'surprise', label: 'Surprise', say: 'Oh! You surprised me.' },
   { id: 'dance', label: 'Dance', say: 'Watch these moves.' },
+  { id: 'happy', label: 'Pet me', say: 'I could get used to this.' },
+  { id: 'spin', label: 'Little spin', say: 'Wheee. Stuck the landing!' },
 ]
 const BLOCKING = 'a[href], button, input, textarea, select, summary, [role="button"], [contenteditable="true"]'
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -25,7 +31,7 @@ export default function Fandu() {
   const [mounted, setMounted] = useState(false)
   const [min, setMin] = useState(false)
   const [open, setOpen] = useState(false)
-  const [screen, setScreen] = useState('home') // home | guide | play | game
+  const [screen, setScreen] = useState('home') // home | guide | tour | play | game | builder
   const [choice, setChoice] = useState(null)
   const [trick, setTrick] = useState('')
   const [transient, setTransient] = useState(null)
@@ -37,6 +43,9 @@ export default function Fandu() {
   const [paused, setPaused] = useState(false)
   const [reduced, setReduced] = useState(false)
   const [calm, setCalm] = useState(false)
+  const [helper, setHelper] = useState(true)
+  const [readingCheer, setReadingCheer] = useState(true)
+  const [finePointer, setFinePointer] = useState(false)
 
   const root = useRef(null)
   const dock = useRef(null)
@@ -47,9 +56,12 @@ export default function Fandu() {
   const switchedAt = useRef(0)
   const drag = useRef({ id: null, x: 0, y: 0, active: false, base: null, dx: 0, dy: 0 })
   const suppress = useRef(false)
+  const latestScreen = useRef(screen)
+  latestScreen.current = screen
 
   const guide = useMemo(() => buildGuide(pathname), [pathname])
   const current = guide.find((c) => c.id === choice)
+  const context = useContextGuide({ root, dock, enabled: mounted && helper && finePointer && !min && !open && !dragging && !paused, reduced, pathname })
 
   /* ---- mood: short-lived expressions on top of the resting one ---- */
   const onMood = useCallback((m) => {
@@ -58,14 +70,21 @@ export default function Fandu() {
     setTransient(m)
     moodTimer.current = setTimeout(() => setTransient(null), HOLD[m] || 900)
   }, [])
-  const mood = transient || (dragging ? 'carried' : hover && !open ? 'curious' : 'idle')
+  const mood = transient || (dragging ? 'carried' : context ? 'guide' : hover && !open ? 'curious' : 'idle')
+  const readingNotice = useReadingCelebration({ pathname, enabled: mounted && readingCheer && !min && !open && !context && !paused, onCelebrate: onMood })
 
   /* ---- mount, session memory, preferences, page visibility ---- */
   useEffect(() => {
     try {
       setMin(sessionStorage.getItem(MIN_KEY) === '1')
+      setHelper(sessionStorage.getItem('fandu-hover-helper') !== '0')
+      setReadingCheer(sessionStorage.getItem('fandu-reading-cheer') !== '0')
     } catch {}
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const pointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const onPointer = () => setFinePointer(pointer.matches)
+    onPointer()
+    pointer.addEventListener('change',onPointer)
     setReduced(mq.matches)
     setCalm(mq.matches)
     const onMq = () => setReduced(mq.matches)
@@ -76,6 +95,7 @@ export default function Fandu() {
     setMounted(true)
     return () => {
       mq.removeEventListener?.('change', onMq)
+      pointer.removeEventListener('change',onPointer)
       document.removeEventListener('visibilitychange', onVis)
       clearTimeout(moodTimer.current)
       clearTimeout(clickTimer.current)
@@ -123,8 +143,8 @@ export default function Fandu() {
     const blocked = (s, lift) => {
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const w = 84
-      const h = 92
+      const w = 96
+      const h = 108
       const x0 = s === 'right' ? vw - 16 - w : 16
       const y0 = vh - 16 - h - lift
       for (let i = 0; i < 3; i++) {
@@ -139,7 +159,7 @@ export default function Fandu() {
     // Prefer the home corner; if links, buttons or fields are under it, try the other
     // corner, then slide up in steps until the spot is clear of anything clickable.
     const check = () => {
-      if (open || drag.current.active || document.hidden) return
+      if (open || context || drag.current.active || document.hidden) return
       if (Date.now() - switchedAt.current < 1500) return
       setSpot((cur) => {
         for (const lift of [0, 72, 144, 216, 288]) {
@@ -166,7 +186,7 @@ export default function Fandu() {
       window.removeEventListener('scroll', later)
       window.removeEventListener('resize', later)
     }
-  }, [mounted, min, open, pathname])
+  }, [mounted, min, open, pathname, context])
 
   /* ---- panel: open / close / Escape / focus ---- */
   const closePanel = useCallback((refocus = true) => {
@@ -180,7 +200,10 @@ export default function Fandu() {
 
   useEffect(() => {
     if (!open) return
-    requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => {
+      if (panel.current) panel.current.scrollTop = 0
+      panel.current?.focus({ preventScroll: true })
+    })
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -189,10 +212,11 @@ export default function Fandu() {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, closePanel])
+  }, [open, screen, closePanel])
 
-  // Navigating somewhere closes the panel; the minimized state persists via sessionStorage.
+  // The tour stays open as it moves between pages; other navigation closes the panel.
   useEffect(() => {
+    if (latestScreen.current === 'tour') return
     setOpen(false)
     setScreen('home')
     setChoice(null)
@@ -200,6 +224,7 @@ export default function Fandu() {
 
   /* ---- drag vs click ---- */
   const onPointerDown = (e) => {
+    if (context) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
     const d = drag.current
     const r = dock.current.getBoundingClientRect()
@@ -270,7 +295,7 @@ export default function Fandu() {
     ref: root,
     className: styles.root,
     'data-side': side,
-    style: { '--lift': `${spot.lift}px` },
+    style: { '--lift': `${open ? 0 : spot.lift}px` },
     'data-paused': paused || undefined,
     'data-reduced': reduced || undefined,
     'data-open': open || undefined,
@@ -294,11 +319,13 @@ export default function Fandu() {
 
   return (
     <div {...rootProps}>
+      {readingNotice && <div className={styles.readingNote} role="status"><span aria-hidden="true">✦</span><strong>Made it to the end.</strong><p>Nice exploring! High five.</p></div>}
+      {context && <div className={styles.contextNote} role="status" style={{left:context.x,top:context.y,width:context.width}}><span>Fandu’s little tip <i aria-hidden="true">✦</i></span><strong>{context.title}</strong><p>{context.text}</p></div>}
       {open && (
         <section ref={panel} tabIndex={-1} role="dialog" aria-label="Fandu Spark" className={styles.panel}>
           <header className={styles.head}>
             <div>
-              <p className={styles.title}>Fandu Spark</p>
+              <p className={styles.title}>Fandu <span>✦</span></p>
               <p className={styles.where}>You’re on {pageName(pathname)}</p>
             </div>
             <div className={styles.headBtns}>
@@ -314,15 +341,19 @@ export default function Fandu() {
           <div className={styles.body}>
             {screen === 'home' && (
               <>
-                <p className={styles.say}>Hi, I’m Fandu. What would you like to do?</p>
+                <div className={styles.welcome}><div className={styles.portrait}><Creature mood={mood} /><i /></div><div><span>Your little studio sidekick.</span><h2>A little spark.<br /><em>A lot of curiosity.</em></h2><p>Need a hand, or a little break?</p></div></div>
                 <button type="button" className={styles.mode} onClick={() => setScreen('guide')}>
-                  <strong>Show me around</strong>
-                  <span>Quick answers and links to the right pages</span>
+                  <strong>Show me around <b aria-hidden="true">↗</b></strong>
+                  <span>Find the right service, app or person.</span>
                 </button>
                 <button type="button" className={styles.mode} onClick={() => setScreen('play')}>
-                  <strong>Play with me</strong>
-                  <span>A few tricks, and a 15-second game</span>
+                  <strong>Play with me <b aria-hidden="true">✧</b></strong>
+                  <span>Make me dance. Build a tiny website.</span>
                 </button>
+                <button type="button" className={styles.tourLink} onClick={() => setScreen('tour')}>Take a little studio tour <span aria-hidden="true">→</span></button>
+                <p className={styles.smallNote}>You can drag me gently. I bounce back.</p>
+                <label className={styles.helperToggle}><input type="checkbox" checked={helper} onChange={event => { setHelper(event.target.checked); try { sessionStorage.setItem('fandu-hover-helper',event.target.checked ? '1' : '0') } catch {} }} /><span>Show me tips when I hover <small>Desktop helper · Escape dismisses a tip</small></span></label>
+                <label className={styles.helperToggle}><input type="checkbox" checked={readingCheer} onChange={event => { setReadingCheer(event.target.checked); try { sessionStorage.setItem('fandu-reading-cheer',event.target.checked ? '1' : '0') } catch {} }} /><span>A little cheer at the end of an article <small>One quiet high-five per article</small></span></label>
               </>
             )}
 
@@ -368,7 +399,7 @@ export default function Fandu() {
                 <button type="button" className={styles.back} onClick={() => setScreen('home')}>
                   ← Back
                 </button>
-                <p className={styles.say}>Try something on me.</p>
+                <div className={styles.playStage}><Creature mood={mood} /><span>Go on. Make my day.</span><i /></div>
                 <div className={styles.tricks}>
                   {tricks.map((t) => (
                     <button key={t.id} type="button" onClick={() => goTrick(t)}>
@@ -383,10 +414,16 @@ export default function Fandu() {
                   <strong>Spark Catch</strong>
                   <span>Catch glowing sparks for 15 seconds</span>
                 </button>
+                <button type="button" className={styles.mode} onClick={() => setScreen('builder')}>
+                  <strong>Mini site studio <b aria-hidden="true">↗</b></strong>
+                  <span>Three blocks. Your colours. A little launch.</span>
+                </button>
               </>
             )}
 
             {screen === 'game' && <SparkGame calm={calm} onCalm={setCalm} onMood={onMood} onExit={() => { setScreen('play'); onMood('idle') }} />}
+            {screen === 'builder' && <MiniBuilder onMood={onMood} onExit={() => { setScreen('play'); onMood('idle') }} />}
+            {screen === 'tour' && <GuidedTour reduced={reduced} onExit={finished => { setScreen('home'); onMood(finished ? 'highfive' : 'idle') }} />}
           </div>
         </section>
       )}
