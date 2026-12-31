@@ -10,6 +10,33 @@
  */
 export const apps = [
   {
+    slug: 'myxplay',
+    name: 'MyxPlay: Video Player & Notes',
+    short: 'MyxPlay',
+    category: 'Utilities',
+    status: 'live',
+    packageId: 'com.clipnote.clipnote_player',
+    tagline: 'An offline video player with timestamped notes, bookmarks and AB loop.',
+    description:
+      'Play the videos on your phone and study them as you watch: write a note at any second, bookmark a moment, repeat a hard part with AB loop, change the speed and save short clips. No account needed, and your videos and notes stay on your device.',
+    features: [
+      { title: 'Video notes', body: 'Tap a note to jump back to that exact second.' },
+      { title: 'AB loop and speed', body: 'Repeat a part and play from 0.25x to 4x.' },
+      { title: 'Clips and screenshots', body: 'Save a short clip or any frame to your gallery.' },
+      { title: 'Pause when you look away', body: 'Optional; the camera stays on your phone.' },
+    ],
+    metrics: [{ k: 'Category', v: 'Video Players' }],
+    accent: '#7C5CFF',
+    icon: 'https://play-lh.googleusercontent.com/pcsb/AEecphbQsGyV95DVxOqEl3oS14tsVam8fc5NKBSzCtW7qwmvubJ8nogKoombGlGPMF4Zn7avjevq09nJmgoe90Ed7J6EgeDMWO1-=s192',
+    banner: '/apps/myxplay-banner.jpg',
+    screenshots: [
+      'https://play-lh.googleusercontent.com/pcsb/AEecphbU-8mSWiENzkr-vPagmUql8oKEstdQUb9cWjW07UN_F4EeJs5dNRt111OUEEhxNVlU8A581z8pEUr450cEpZPZHVh0d4M=w540-h960',
+      'https://play-lh.googleusercontent.com/pcsb/AEecphapqwB5pm7WW0c920CU9Yg5jtaJ7TQU2dSeMTEsImJ9RBJsyFRUxZV5HRL0p65-sX1pEcA8uoFJ2Ypg6qAo88aHgHjIF5I=w540-h960',
+      'https://play-lh.googleusercontent.com/pcsb/AEecphYX5XAiKgO12KI-nFRNXKQK0nd93q87dOrWHPUeOOmYW-gqrRpe-pYlC9QCRlHnT2ieuPIPalYiz4UFFMb_deS_MIe0wQ=w540-h960',
+    ],
+    featured: false,
+  },
+  {
     slug: 'convocoach',
     name: 'ConvoCoach: Chat Reply Ideas',
     short: 'ConvoCoach',
